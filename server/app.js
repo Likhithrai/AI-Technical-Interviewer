@@ -17,11 +17,15 @@ const app = express();
 app.use(helmet());
 
 // CORS Configuration
-const developmentOrigins = process.env.NODE_ENV === 'production' ? [] : ['http://localhost:5173'];
-const allowedOrigins = new Set([
-  process.env.CORS_ORIGIN || (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:5173'),
-  ...developmentOrigins
-].filter(Boolean));
+const configuredOrigins = (process.env.CORS_ORIGINS || '')
+  .split(',')
+  .map(origin => origin.trim())
+  .filter(Boolean);
+const allowedOrigins = new Set(configuredOrigins.length
+  ? configuredOrigins
+  : process.env.NODE_ENV === 'production'
+    ? []
+    : ['http://localhost:5173']);
 app.use(cors({
   origin: (origin, callback) => {
     if (!origin || allowedOrigins.has(origin)) {

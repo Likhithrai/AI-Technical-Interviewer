@@ -171,8 +171,15 @@ export const refreshAccessToken = async (req, res, next) => {
     }
 
     const user = await User.findById(userId).select('+refreshToken');
-    if (!user || !user.refreshToken || user.refreshToken !== incomingRefreshToken) {
+    if (!user || !user.refreshToken) {
       return next(new ApiError(401, 'Refresh token is invalid or expired.'));
+    }
+    if (user.refreshToken !== incomingRefreshToken) {
+      await User.findOneAndUpdate(
+        { _id: user._id, refreshToken: user.refreshToken },
+        { $set: { refreshToken: null }, $inc: { accessTokenVersion: 1 } }
+      );
+      return next(new ApiError(401, 'Refresh token reuse detected. Please sign in again.'));
     }
 
     const newRefreshToken = user.generateRefreshToken();

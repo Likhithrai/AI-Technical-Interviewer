@@ -8,8 +8,20 @@ export const errorHandler = (err, req, res, _next) => {
   let error = err;
 
   if (!(error instanceof ApiError)) {
-    const statusCode = error.statusCode || (error.name === 'ValidationError' ? 400 : 500);
-    const message = statusCode >= 500 ? 'Internal Server Error' : error.message || 'Request failed.';
+    const statusCode = error.statusCode || (
+      error.type === 'entity.parse.failed' || error.name === 'ValidationError'
+        ? 400
+        : error.type === 'entity.too.large'
+          ? 413
+          : 500
+    );
+    const message = statusCode >= 500
+      ? 'Internal Server Error'
+      : statusCode === 400
+        ? 'Request validation failed.'
+        : statusCode === 413
+          ? 'Request exceeds the allowed size.'
+          : error.message || 'Request failed.';
     error = new ApiError(statusCode, message, error?.errors || [], err.stack);
   }
 

@@ -5,7 +5,7 @@ import express from 'express';
 process.env.NODE_ENV = 'test';
 process.env.AUTH_RATE_LIMIT_WINDOW_MS = '60000';
 process.env.AUTH_RATE_LIMIT_MAX_REQUESTS = '2';
-process.env.CORS_ORIGIN = 'http://localhost:5173';
+process.env.CORS_ORIGINS = 'http://localhost:5173';
 
 const [{ default: apiApp }, { uploadSingleAudio }, { rateLimitKeyGenerator }, { default: errorHandler }] = await Promise.all([
   import('./app.js'),

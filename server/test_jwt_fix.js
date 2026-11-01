@@ -61,18 +61,24 @@ async function runTests() {
   await refreshAccessToken(mock1.req, mock1.res, mock1.next);
   const res1 = mock1.getResult();
   console.log('Status code:', res1.statusCode);
-  console.log('Response:', res1.responseData);
   const firstRotatedToken = res1.setCookies.refreshToken?.val;
+  const expectedSameSite = process.env.NODE_ENV === 'production' ? 'strict' : 'lax';
   if (
     res1.statusCode === 200 &&
     res1.responseData?.data?.accessToken &&
     !res1.responseData?.data?.refreshToken &&
     firstRotatedToken &&
-    firstRotatedToken !== validRefreshToken
+    firstRotatedToken !== validRefreshToken &&
+    res1.setCookies.accessToken.options.httpOnly === true &&
+    res1.setCookies.refreshToken.options.httpOnly === true &&
+    res1.setCookies.accessToken.options.secure === (process.env.NODE_ENV === 'production') &&
+    res1.setCookies.refreshToken.options.secure === (process.env.NODE_ENV === 'production') &&
+    res1.setCookies.accessToken.options.sameSite === expectedSameSite &&
+    res1.setCookies.refreshToken.options.sameSite === expectedSameSite
   ) {
     console.log('>>> TEST 1 PASSED: Body token rotated; refresh token is only returned in the HTTP-only cookie.');
   } else {
-    console.error('>>> TEST 1 FAILED:', res1);
+    console.error('>>> TEST 1 FAILED.');
     process.exit(1);
   }
 
@@ -92,16 +98,20 @@ async function runTests() {
   ) {
     console.log('>>> TEST 2 PASSED: Refresh token was rotated, persisted, and returned as an HTTP-only cookie.');
   } else {
-    console.error('>>> TEST 2 FAILED:', res2);
+    console.error('>>> TEST 2 FAILED.');
     process.exit(1);
   }
 
   const oldTokenMock = createMocks({ body: { refreshToken: validRefreshToken } });
   await refreshAccessToken(oldTokenMock.req, oldTokenMock.res, oldTokenMock.next);
-  if (oldTokenMock.getResult().nextCalledWith?.statusCode === 401) {
-    console.log('>>> TEST 2B PASSED: The previously rotated token is rejected.');
+  const afterReuse = await User.findById(testUser._id).select('+refreshToken');
+  if (
+    oldTokenMock.getResult().nextCalledWith?.statusCode === 401 &&
+    afterReuse.refreshToken === null
+  ) {
+    console.log('>>> TEST 2B PASSED: Reusing a rotated refresh token revokes the active session.');
   } else {
-    console.error('>>> TEST 2B FAILED:', oldTokenMock.getResult());
+    console.error('>>> TEST 2B FAILED.');
     process.exit(1);
   }
 

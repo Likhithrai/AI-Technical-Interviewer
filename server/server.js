@@ -24,19 +24,22 @@ const startServer = async () => {
       throw new Error('MONGO_URI must be configured in production.');
     }
 
-    let configuredOrigin;
-    try {
-      configuredOrigin = new URL(process.env.CORS_ORIGIN);
-    } catch {
-      throw new Error('CORS_ORIGIN must be a valid HTTPS origin in production.');
-    }
-    if (
-      configuredOrigin.protocol !== 'https:' ||
-      configuredOrigin.origin !== process.env.CORS_ORIGIN ||
-      configuredOrigin.username ||
-      configuredOrigin.password
-    ) {
-      throw new Error('CORS_ORIGIN must be a valid HTTPS origin in production.');
+    const configuredOrigins = (process.env.CORS_ORIGINS || '')
+      .split(',')
+      .map(origin => origin.trim())
+      .filter(Boolean);
+    if (!configuredOrigins.length || configuredOrigins.some(origin => {
+      try {
+        const parsedOrigin = new URL(origin);
+        return parsedOrigin.protocol !== 'https:' ||
+          parsedOrigin.origin !== origin ||
+          parsedOrigin.username ||
+          parsedOrigin.password;
+      } catch {
+        return true;
+      }
+    })) {
+      throw new Error('CORS_ORIGINS must contain only valid HTTPS origins in production.');
     }
   }
 
