@@ -1,0 +1,272 @@
+[
+  {
+    "category": "Logical Coding Questions",
+    "question": "Problem Statement: Given an array of integers, write a logical approach to find the longest contiguous subarray whose sum is zero. \nInput: [1, 2, -2, 4, -4]\nOutput: [2, -2, 4, -4]\nConstraints: O(n) time complexity.",
+    "difficulty": "Medium",
+    "answer": "Use a hash map to store the cumulative sum at each index. As you iterate through the array, keep a running total. If the running total evaluates to 0, the subarray from index 0 to the current index has a sum of 0. If the running total has been seen before in the hash map, the subarray between the previous index (exclusive) and current index (inclusive) has a sum of 0. Track the maximum length and return the corresponding subarray.",
+    "explanation": "By maintaining the prefix sums in a hash map, any repeated sum indicates that the elements added between those two points net exactly zero. This approach guarantees an O(n) traverse time.",
+    "evaluation_points": ["Understands prefix sums", "Efficient hash map lookup", "Handles edge case where sum starts from index 0"],
+    "score": 8
+  },
+  {
+    "category": "Logical Coding Questions",
+    "question": "Problem Statement: Design an algorithm to implement an LRU (Least Recently Used) cache. \nOperations: get(key), put(key, value).\nConstraints: Both operations must happen in O(1) time.",
+    "difficulty": "Hard",
+    "answer": "Combine a Hash Map with a Doubly Linked List. The Hash Map maps keys to nodes in the Linked List (for O(1) get). The Doubly Linked List keeps track of the 'recency' of usage by moving accessed nodes to the front (head) and evicting from the back (tail) when capacity is reached.",
+    "explanation": "A hash map alone provides O(1) access but no ordering. A linked list provides ordering and O(1) deletion/insertion if the node reference is known, but O(n) search. Combining them leverages the strengths of both.",
+    "evaluation_points": ["Identifies need for two data structures", "Understands doubly linked list mechanics", "Explains node eviction correctly"],
+    "score": 10
+  },
+  {
+    "category": "Logical Coding Questions",
+    "question": "Problem Statement: Explain how you would merge overlapping intervals in a given list of intervals.\nInput: [[1,3],[2,6],[8,10],[15,18]]\nOutput: [[1,6],[8,10],[15,18]]",
+    "difficulty": "Medium",
+    "answer": "First, sort the intervals in ascending order based on their starting coordinate. Then, iterate through the list. If the current interval overlaps with the last added interval in the result array (i.e., its start is less than or equal to the end of the previous one), update the end of the previous interval. Otherwise, push the current interval into the result.",
+    "explanation": "Sorting makes overlapping instances contiguous in the iteration. Evaluating the max end-point resolves partial vs total containment logic securely.",
+    "evaluation_points": ["Recognizes sorting is a prerequisite", "Properly compares intervals", "Handles O(n log n) sorting constraint"],
+    "score": 7
+  },
+  {
+    "category": "Logical Coding Questions",
+    "question": "Problem Statement: Find the 'Majority Element' in an array of size n, which appears more than n/2 times.\nConstraint: O(n) time and O(1) space constraints.",
+    "difficulty": "Medium",
+    "answer": "Use Boyer-Moore Voting Algorithm. Maintain a candidate and a counter. Iterate through the array. If the counter is 0, assign the current element to the candidate. If the element equals candidate, increment counter; else decrement. The candidate at the end is the majority.",
+    "explanation": "Because the majority element occurs more than half the time, its occurrences will linearly cancel out the combined occurrences of all other elements, leaving it as the final candidate.",
+    "evaluation_points": ["Identifies Boyer-Moore algorithm", "Explains count tracking clearly", "Adheres to O(1) space constraint"],
+    "score": 8
+  },
+  {
+    "category": "Logical Coding Questions",
+    "question": "Problem Statement: You have a sorted array of unique integers that has been rotated at an unknown pivot. How do you logically find the minimum element in O(log n) time?",
+    "difficulty": "Medium",
+    "answer": "Use a modified Binary Search. If the middle element is greater than the rightmost element, the minimum must be to the right of mid; advance the left pointer. If the middle element is less than the rightmost element, the minimum must be mid or to the left of mid; shrink the right pointer. Repeat until left and right pointers converge.",
+    "explanation": "Binary search is the only way to achieve O(log n). The key is correctly identifying which half of the pivot point the subarray belongs to by comparing mid and right references.",
+    "evaluation_points": ["Understands binary search mechanics", "Avoids index out of bounds", "Explains the mid vs right comparison logically"],
+    "score": 8
+  },
+  {
+    "category": "Logical Coding Questions",
+    "question": "Problem Statement: Given a matrix of integers, explain an algorithm to find the maximum overlapping rectangle of 1s.\nConstraint: O(R*C) time complexity.",
+    "difficulty": "Hard",
+    "answer": "Convert the 2D grid problem into multiple 1D histogram problems. Iterate row by row. At each row, update an array representing the current height of contiguous 1s from the current row upwards. For each row's height array, calculate the maximum rectangular area possible using a monotonic stack (like the largest rectangle in histogram problem) and keep tracking the global maximum.",
+    "explanation": "Building upon an existing algorithmic block (Histogram Area) turns a complex 2D problem into R instances of an O(C) complexity problem, resulting in O(R*C).",
+    "evaluation_points": ["Mentions the connection to Maximum Histogram problem", "Understands monotonic stack logic", "Correctly handles row-by-row tracking"],
+    "score": 10
+  },
+  {
+    "category": "Logical Coding Questions",
+    "question": "Problem Statement: How would you determine if a given string of parentheses and brackets is balanced? e.g., '{[()]}'",
+    "difficulty": "Easy",
+    "answer": "Initialize a Stack data structure. Traverse the string left to right. When an opening bracket is encountered, push it to the stack. When a closing bracket is encountered, pop the top element from the stack. If it does not match the closing bracket, or if the stack is already empty, return false. After traversal, return true if the stack is completely empty.",
+    "explanation": "A stack inherently guarantees the Last-In-First-Out rule, ensuring innermost brackets are resolved immediately before their outer wrappers.",
+    "evaluation_points": ["Chooses stack as the ideal data structure", "Accounts for empty stack edge cases correctly"],
+    "score": 6
+  },
+  {
+    "category": "Logical Coding Questions",
+    "question": "Problem Statement: Group Anagrams from a string list.\nInput: ['eat', 'tea', 'tan', 'ate', 'nat', 'bat']\nOutput: [['bat'], ['eat','tea','ate'], ['tan','nat']]",
+    "difficulty": "Medium",
+    "answer": "Iterate over the strings. For each string, generate a generalized key—either by sorting the characters alphabetically, or by creating a character frequency string (e.g., '1a1e1t'). Use a hash map where this generated key maps to an array of all corresponding strings. Finally, return the values array of the map.",
+    "explanation": "Anagrams inherently share the exact same characters. Projecting them onto a sorted version of themselves normalizes them to identical string keys for constant O(1) hash map groupings.",
+    "evaluation_points": ["Recognizes the use of a normalized key", "Highlights sorting or frequency counting tradeoff", "Efficient tracking of grouped arrays"],
+    "score": 7
+  },
+  {
+    "category": "Logical Coding Questions",
+    "question": "Problem Statement: Explain the logic to continuously find the optimal median element in a constantly streaming data sequence.",
+    "difficulty": "Hard",
+    "answer": "Maintain two Heaps: a Max-Heap for the lower half of the numbers, and a Min-Heap for the upper half. Ensure the elements stay balanced. When a new number arrives, if it's smaller than the max of the lower half, push to Max-Heap; else push to Min-Heap. Balance the heaps if size differs by more than 1. Median is the peak of the larger heap, or the average of both peaks if they are equal size.",
+    "explanation": "Since data is streaming, standard sorting at each new element costs O(n log n). The two-heap structure maintains perfectly balanced access to the middle two elements in O(log n) time per insertion.",
+    "evaluation_points": ["Identifies Priority Queue / Heap usage", "Explains median extraction appropriately", "Recognizes size balancing logic"],
+    "score": 9
+  },
+  {
+    "category": "Logical Coding Questions",
+    "question": "Problem Statement: Explain how to deeply clone a complex directed graph where nodes have varying multiple connections.",
+    "difficulty": "Medium",
+    "answer": "Perform a traversal (DFS or BFS). Use an external Hash table referencing the Original Node to the Cloned Node. At each node visited, check if its clone exists in the hash table. If not, generate the cloned node, place it in the table, and recursively traverse its neighbors. Map cloned neighbors exactly back to the current cloned node.",
+    "explanation": "In a directed graph, cyclic dependencies can cause infinite loops in recursion. The hash table acts dynamically as both a memoizer and a cyclic visitor guardian.",
+    "evaluation_points": ["References Graph traversal (DFS/BFS)", "Stresses importance of a visited map/Hash table", "Addresses cyclic references logic"],
+    "score": 7
+  },
+  {
+    "category": "Debugging / Error Finding",
+    "question": "Debugging Scenario: You implement Binary Search (`while(left <= right) { mid = (left+right)/2 }`). However, on large arrays, execution crashes. Identify the issue.",
+    "difficulty": "Easy",
+    "answer": "The issue is Integer Overflow. When `left` and `right` are large mathematically, their addition `left + right` before division exceeds the max safe integer bounds, returning invalid corrupted indexes. The fix is evaluating `mid = left + Math.floor((right - left) / 2)`.",
+    "explanation": "Integer overflow is a known silent killer in binary-based partitioning. Solving it via differential math stops arithmetic bounds from breaking max capacities.",
+    "evaluation_points": ["Identifies Math overflow", "Identifies the correct alternative arithmetic approach"],
+    "score": 6
+  },
+  {
+    "category": "Debugging / Error Finding",
+    "question": "Debugging Scenario: A developer wrote a React component grabbing data inside `useEffect`, setting it to state. However, the component freezes the browser. `useEffect(() => { setUsers(fetch()); }, [users]);` What's wrong?",
+    "difficulty": "Easy",
+    "answer": "The dependency array contains `users`. When `fetch()` modifies `users`, it causes a re-render. Since `users` changes, `useEffect` triggers again, triggering a fetch and setting `users` repeatedly. It creates an infinite rendering loop. Fix: Remove `users` from the dependency array, making it `[]` to only fire on mount.",
+    "explanation": "Understanding object references and mounting lifecycles is critical. Dependency loops occur when reactive hooks modify their own dependencies directly.",
+    "evaluation_points": ["Understands React dependency array cycles", "Recognizes infinite loop scenario", "Advises empty dependency array solution"],
+    "score": 7
+  },
+  {
+    "category": "Debugging / Error Finding",
+    "question": "Debugging Scenario: A helper function removes an object element asynchronously from an array looping block. \n`for(let i=0; i<arr.length; i++) { if(arr[i].bad) arr.splice(i, 1); }`\nSome bad items are missed and skipped. Why?",
+    "difficulty": "Medium",
+    "answer": "When `splice(i, 1)` executes, it modifies the original array in place, immediately shifting all subsequent items down by one index. The `for` loop then increments `i`. The next item is skipped because it shifted into the current `i` index that was just evaluated. Fix: Iterate the array backwards `for(let i=arr.length-1; i>=0; i--)`, or use `.filter()`.",
+    "explanation": "Mutating iterables while actively forward traversing distorts index indexing alignment. Navigating in reverse ensures removals don't alter indexes that haven't been visited yet.",
+    "evaluation_points": ["Spots in-place mutation iteration bug", "Clearly explains shifting indices", "Proposes backwards tracking or filter solutions"],
+    "score": 8
+  },
+  {
+    "category": "Debugging / Error Finding",
+    "question": "Debugging Scenario: You try comparing two configurations inside an algorithm using `if (configA === configB)`. Even when objects have identical keys and values, the condition evaluates to false.",
+    "difficulty": "Easy",
+    "answer": "The objects are distinct references in memory. The `===` operator compares object memory pointers, not their internal structural contents. To fix this, you must construct a deep equality checker iterating through properties, use `JSON.stringify` (if key order is safe), or use a lodash-like `.isEqual()` utility.",
+    "explanation": "Reference versus value comparison is fundamental in Javascript and dynamic languages. Object contents don't equal pointer memory locations.",
+    "evaluation_points": ["Defines Reference versus Value difference", "Offers deep-equality logic solutions"],
+    "score": 5
+  },
+  {
+    "category": "Debugging / Error Finding",
+    "question": "Debugging Scenario: A developer writes a promise execution loop utilizing `forEach`. \n`data.forEach(async (id) => await process(id)); console.log('Done');`\nThe system logs 'Done' immediately, before processing finishes. Why?",
+    "difficulty": "Medium",
+    "answer": "The `Array.prototype.forEach` standard loop does not wait for Promises to resolve. It fires the asynchronous callback function synchronously for every item in iteration and moves entirely past the block block before the microtask queue resolves the awaited blocks. Fix: Use a standard `for...of` loop, or wrap a `.map()` cycle inside `Promise.all()`.",
+    "explanation": "Synchronous array methods cannot inherently pause their execution stack for asynchronous closures. Understanding iterator contexts controls task scheduling correctly.",
+    "evaluation_points": ["Understands `forEach` synchronously dispatching asynchronous logic", "Recognizes the microtask race condition", "Suggests `Promise.all` or `for..of` loop"],
+    "score": 8
+  },
+  {
+    "category": "Debugging / Error Finding",
+    "question": "Debugging Scenario: A system performs extensive Regex evaluation using `/[A-Z]+/g`. It returns `false` on the second query string despite matching data. Code: \n`const regex = /pattern/g; regex.test(str1); regex.test(str2);`",
+    "difficulty": "Medium",
+    "answer": "The `g` (global) flag attached to Regex literals maintains an internal `lastIndex` state indicating where the prior match terminated. When querying `str2`, it starts matching from the offset left by `str1`. Fix: Re-initialize the Regex instance per scan, or manually assign `regex.lastIndex = 0` between query calls.",
+    "explanation": "Regex statefulness is a common obscure debugging sink. Knowledge of the regex object maintaining trailing properties solves transient state leakage.",
+    "evaluation_points": ["Spots the `g` flag statefulness bug", "Explains `lastIndex` memory state", "Proposes resetting the pattern instance"],
+    "score": 7
+  },
+  {
+    "category": "Output Prediction",
+    "question": "Code Execution:\n```javascript\nfor (var i = 0; i < 3; i++) {\n  setTimeout(() => console.log(i), 100);\n}\n```\nWhat is logged to the console?",
+    "difficulty": "Easy",
+    "answer": "It will log `3 3 3`. `var` variables are function-scoped (or globally scoped). The loop executes and increments `i` to 3 synchronously. After 100ms, the event loop empties the timers, and since they all reference the same single memory location for `i` which now holds 3, they print 3. To fix, use `let i=0` which enforces block scoping per cycle.",
+    "explanation": "This demonstrates deep understanding of closures wrapping variable scopes over asynchronous Macro-tasks.",
+    "evaluation_points": ["Correctly identifies the `var` scope leakage", "Pinpoints synchronous vs asynchronous execution timers"],
+    "score": 5
+  },
+  {
+    "category": "Output Prediction",
+    "question": "Code Execution:\n```javascript\nconsole.log(1);\nsetTimeout(() => console.log(2), 0);\nPromise.resolve().then(() => console.log(3));\nconsole.log(4);\n```\nPredict the exact numeric output order and explain why.",
+    "difficulty": "Medium",
+    "answer": "Order: `1, 4, 3, 2`. \nFirst, synchronous blocks execute natively (`1, 4`). \nThe `Promise.resolve` queues into the Microtask Queue. \nThe `setTimeout` queues into the Macrotask Queue (Timers). \nAfter synchronous code resolves, JS engines ALWAYS empty the entire Microtask Queue before shifting to the next scheduled Macrotask loop tick, thus `3` follows, then `2`.",
+    "explanation": "Evaluates fundamental architectural comprehension regarding the Javascript V8 event loop architecture and micro/macro prioritization.",
+    "evaluation_points": ["Gets complete logical output accuracy", "Mentions Macrotasks versus Microtasks"],
+    "score": 8
+  },
+  {
+    "category": "Output Prediction",
+    "question": "Code Execution:\n```javascript\nconst arr = [10, 20, 30];\nconst res = arr.map(parseInt);\nconsole.log(res);\n```\nWhat is the value of `res`? Hint: It is not `[10, 20, 30]`",
+    "difficulty": "Medium",
+    "answer": "The output is `[10, NaN, NaN]`. The `map` function passes three variables into its callback implicitly: `(element, index, originalArray)`. The `parseInt` native function optionally takes two values: `parseInt(string, radix)`. Consequently, parsing evaluates as: `parseInt(10, 0)` -> 10. `parseInt(20, 1)` -> Radix 1 is mathematically impossible for 20 -> NaN. `parseInt(30, 2)` -> Radix 2 (Binary) doesn't support '3' -> NaN.",
+    "explanation": "Ensures the candidate understands inherent parameters supplied by iterative higher-order array functions interacting strangely with native prototype methods.",
+    "evaluation_points": ["Understands `map` passes index as a second argument", "Recognizes `parseInt` catches index as a Radix base string"],
+    "score": 7
+  },
+  {
+    "category": "Output Prediction",
+    "question": "Code Execution:\n```javascript\nconst a = {};\nconst b = { key: 'b' };\nconst c = { key: 'c' };\n\na[b] = 123;\na[c] = 456;\nconsole.log(a[b]);\n```\nWhat logs to the console?",
+    "difficulty": "Medium",
+    "answer": "The output is `456`. When evaluating keys for generic Objects, JavaScript coerces objects to string keys. Both `b` and `c` are cast into the exact same string `\"[object Object]\"`. Therefore, `a[c]` overwrites the exact memory location designated by `a[b]`.",
+    "explanation": "Validates intrinsic understanding of Native JS Dictionary key parsing restrictions compared to robust ES6 Map definitions.",
+    "evaluation_points": ["Identifies JS implicit string casting for Object keys", "Points out string literal evaluation overrides"],
+    "score": 7
+  },
+  {
+    "category": "Output Prediction",
+    "question": "Code Execution:\n```javascript\nlet obj = { x: 5 };\nlet cloned = obj;\ncloned.x = 10;\nconsole.log(obj.x);\n```\nWhat gets logged?",
+    "difficulty": "Easy",
+    "answer": "The output is `10`. `cloned` does not receive a copy of `obj`, it receives the physical memory reference pointer mapping exactly to `obj`. Reassigning mutations bound via pointer identically manipulates the singular source data block.",
+    "explanation": "Addresses foundational reference vs primitive evaluation knowledge, a highly common scenario introducing cascading bugs in state management frameworks.",
+    "evaluation_points": ["Mentions pointer location sharing", "Shows understanding of heap reference structures"],
+    "score": 5
+  },
+  {
+    "category": "Output Prediction",
+    "question": "Code Execution:\n```javascript\nconsole.log(typeof null);\nconsole.log(typeof undefined);\nconsole.log({} instanceof Object);\nconsole.log([] instanceof Array);\n```\nPredict the string/boolean evaluations for the four lines.",
+    "difficulty": "Easy",
+    "answer": "1. `\"object\"` (This is a famous historical bug inside Javascript logic core.) \n2. `\"undefined\"`. \n3. `true`. \n4. `true`. ",
+    "explanation": "Assesses foundational type coercion knowledge and historical edge cases that regularly impact strict-equality evaluations in loose systems.",
+    "evaluation_points": ["Accurately anticipates the null `object` trap", "Separates runtime primitive behaviors"],
+    "score": 5
+  },
+  {
+    "category": "Output Prediction",
+    "question": "Code Execution:\n```javascript\nconst shape = {\n  radius: 10,\n  diameter() {\n    return this.radius * 2;\n  },\n  perimeter: () => 2 * Math.PI * this.radius\n};\nconsole.log(shape.diameter());\nconsole.log(shape.perimeter());\n```\nWhat prints?",
+    "difficulty": "Medium",
+    "answer": "`20` and `NaN` (or throws TypeError dependent on strict environment limits restricting implicit Undefined math). \nThe `diameter` function is defined as a regular function binding `this` dynamically to the containing context `shape`. \nThe `perimeter` function relies on an ES6 arrow closure, which mathematically refuses to bind to `shape`, instead retaining lexical scoping derived from the exterior `Window`/`global` layer, therefore defining `this.radius` as `undefined`. `undefined * Math.PI = NaN`.",
+    "explanation": "Forces demonstration of deep fundamental variations concerning execution contexts dynamically attaching generic vs lexical closure scopes via JS definition syntax.",
+    "evaluation_points": ["Knows `this` lexical binding limits of ES6 Arrow methods", "Predicts contextual collapse to NaN"],
+    "score": 7
+  },
+  {
+    "category": "Scenario-Based Technical Reasoning",
+    "question": "Scenario: Your backend service experiences random significant lag spikes at noon everyday. Database querying takes over 5 seconds suddenly, but goes right back to normal. CPU is stable. How do you troubleshoot this?",
+    "difficulty": "Hard",
+    "answer": "Step 1: Check Database Locking telemetry and transaction queues; there might be large concurrent scheduled analytical queries or backups triggering row/table level locks blocking user reads.\nStep 2: Inspect connection pooling. Connections may become suddenly saturated during traffic bursts leading to thread starvation.\nStep 3: Analyze index usage. An ad-hoc cron-job fetching deeply unindexed tables might be causing sequential scans dragging IOPS logic infrastructure drastically offline.\nStep 4: Check if GC (Garbage Collection) pauses on the DB nodes are kicking in excessively concurrently.",
+    "explanation": "Validates systems-level triage workflows focusing deeply on the backend DB topology under unexpected load situations rather than superficial metrics.",
+    "evaluation_points": ["Suggests checking DB Locks", "Highlights index evaluation or sequential scans", "Examines thread capacity limits"],
+    "score": 9
+  },
+  {
+    "category": "Scenario-Based Technical Reasoning",
+    "question": "Scenario: You maintain an E-commerce API handling thousands of orders. Two customers buy the final item in stock at the exact same millisecond. Order processing successfully extracts payment for both but database reflects stock as -1. How do we logically construct engineering guardrails to prevent this race condition?",
+    "difficulty": "Medium",
+    "answer": "Employ Optimistic Concurrency Control (Version tracking on the row) or Database Row Level Locking (Pessimistic locking via `SELECT ... FOR UPDATE`). When checkout begins, utilize a transaction sequence demanding stock evaluation locked strictly to the requesting thread, or failing update if version sequence mismatched. Alternatively, handle reservations temporarily using atomic updates in quick mediums like Redis, securing logic sequentially before committing formally.",
+    "explanation": "Classic Double-Spend / Inventory Race Condition scenario testing logic applied in distributed concurrency infrastructures preventing illegal data configurations.",
+    "evaluation_points": ["Mentions explicit Database Transaction locks", "Or mentions Optimistic Concurrency Control / Version IDs", "Or offers Redis Atomic tracking"],
+    "score": 9
+  },
+  {
+    "category": "Scenario-Based Technical Reasoning",
+    "question": "Scenario: An application routinely crashes throwing generic OOM (Out of Memory) fatal log errors exactly three hours post-deployment. Log files aren't giving context. What steps are required to find the exact origin of the leak?",
+    "difficulty": "Hard",
+    "answer": "Generate a baseline Memory Heap Dump immediately after deployment. Generate incremental heap snapshots periodically as time progresses. Perform a 'Heap Diff' utilizing logic analysis systems like V8 Debugger / Chrome Inspect tools, evaluating delta allocations retaining physical references. Common origin issues involve Global variables progressively stacking, uncleaned EventListeners attaching iteratively, or lingering Closure memory limits bypassing Garbage Collectors.",
+    "explanation": "Evaluates strategic telemetry isolation. Logs do not provide heap-level metadata, candidates must explain how to physically capture variable data points escaping normal clearance loops.",
+    "evaluation_points": ["Suggests taking multiple Heap Snapshots", "Identifies Heap Diffing to isolate specific leaked prototypes", "Mention common closure/event listener traps"],
+    "score": 8
+  },
+  {
+    "category": "Scenario-Based Technical Reasoning",
+    "question": "Scenario: A third-party mailing API you depend on is enforcing stricter rate limits. Their server randomly responds with HTTP 429 'Too Many Requests' shutting you down. How do you resolve this?",
+    "difficulty": "Medium",
+    "answer": "Implement an Exponential Backoff and Retry circuit logic block. When receiving 429, pause processing queue. Wait incrementally larger delays (e.g., 2s, 4s, 8s...) before returning subsequent request blocks combined with adding mathematical Jitter buffers stopping distinct concurrent nodes synchronizing retrials into thunder herds. To scale cleanly, ingest calls onto a rate-regulated Message Broker pipeline (Kafka/RabbitMQ/SQS) managing global concurrency gates efficiently.",
+    "explanation": "Tackles vital resilient micro-service patterns limiting cascading failures tied explicitly to external integration dependency limits.",
+    "evaluation_points": ["Suggests Exponential Backoff algorithms", "Brings up message queuing architecture", "Offers API request throttling architectures mechanisms"],
+    "score": 8
+  },
+  {
+    "category": "Scenario-Based Technical Reasoning",
+    "question": "Scenario: The product management wants an application dashboard returning complex analytical aggregation formulas (taking 2 mins compute normally) instantly to the user on page load. Assume raw data doesn't change frequently. How do you achieve this?",
+    "difficulty": "Medium",
+    "answer": "Deploy a specialized asynchronous Caching topology mechanism alongside a 'Write-through' caching policy. Have cron-job cron services calculate those metric outputs into a Redis / Memcached cluster pre-emptively on background cycles. When the frontend attempts logic load, route directly toward the low latency cache. Ensure cache invalidation flows triggers if distinct underlying configuration elements change significantly.",
+    "explanation": "Investigates architectural decoupling capability, prioritizing user-facing load latency by pre-computing massive computational requirements entirely securely in infrastructure shadows.",
+    "evaluation_points": ["Recommends in-memory caching components like Redis", "Recommends pre-computing tasks asynchronously", "Presents cache-invalidation plans"],
+    "score": 7
+  },
+  {
+    "category": "Scenario-Based Technical Reasoning",
+    "question": "Scenario: You discover that a critical Single Point of Failure (SPOF) exists due to an authorization service that validates all transactions. If this single microservice drops, the database, webservers, and gateways function cleanly, but system transactions halt. How can you mitigate this architectural SPOF risk?",
+    "difficulty": "Hard",
+    "answer": "Convert the component from stateless single-instance to horizontally scaled multi-compute layers stationed beneath an active load balancer ensuring automated failover fail-safes. Optionally, shift deterministic logic completely off independent network layers, adopting asynchronous verifiable JWT architecture verifying encryption parameters immediately via Gateway keys, dropping internal latency calls explicitly. Or enact resilient fallback circuit-breaker logic enforcing degraded (but viable) functionality limits when external nodes snap offline.",
+    "explanation": "Forces structural architectural maturity evaluations balancing node redundancy, load distributions strategies, and JWT offline cryptographic strengths replacing network checks.",
+    "evaluation_points": ["Proposes horizontal scaling redundancy", "Explains decoupling capabilities logically via JWT", "Introduces Circuit Breaker concepts"],
+    "score": 9
+  },
+  {
+    "category": "Scenario-Based Technical Reasoning",
+    "question": "Scenario: A search querying field currently triggers API hits instantly for each keystroke a user enters. This drastically overwhelms the backend servers with fragmented requests ('c', 'ca', 'cat'). How do you logically stop this natively at the client edge?",
+    "difficulty": "Easy",
+    "answer": "Apply Debouncing algorithms to the input event listener. This dictates that logic will not formally activate an outgoing API request route until a designated quiet period (e.g., 300ms) validates that the user specifically stopped mutating data. Any subsequent immediate keystroke clears the pending timeout timer queue re-evaluating the delay again seamlessly.",
+    "explanation": "Fundamental UI/UX resilience optimization. It physically eliminates 80%+ superficial bandwidth execution loads stemming from rapid keystrokes cleanly.",
+    "evaluation_points": ["Directly references Debounce techniques", "Effectively explains timer-cleared timeouts logic"],
+    "score": 6
+  }
+]

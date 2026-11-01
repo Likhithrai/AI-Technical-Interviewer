@@ -1,0 +1,59 @@
+import assert from 'node:assert/strict';
+
+process.env.NODE_ENV = 'production';
+process.env.CORS_ORIGIN = 'https://interviewer.example.test';
+
+const { default: app } = await import('./app.js');
+const server = app.listen(0);
+
+try {
+  await new Promise(resolve => server.once('listening', resolve));
+  const baseUrl = `http://127.0.0.1:${server.address().port}`;
+
+  const rootResponse = await fetch(`${baseUrl}/`);
+  assert.equal(rootResponse.status, 200);
+  assert.deepEqual(await rootResponse.json(), {
+    success: true,
+    message: 'AI Technical Interviewer API is running',
+    status: 'healthy'
+  });
+  console.log('PASS: GET / returns the healthy API status JSON with HTTP 200.');
+
+  const healthResponse = await fetch(`${baseUrl}/api/v1/health`);
+  assert.equal(healthResponse.status, 200);
+  assert.equal((await healthResponse.json()).success, true);
+  console.log('PASS: GET /api/v1/health remains mounted and responds successfully.');
+
+  const allowedOriginResponse = await fetch(`${baseUrl}/api/v1/health`, {
+    headers: { Origin: process.env.CORS_ORIGIN }
+  });
+  assert.equal(allowedOriginResponse.headers.get('access-control-allow-origin'), process.env.CORS_ORIGIN);
+  const blockedOriginResponse = await fetch(`${baseUrl}/api/v1/health`, {
+    headers: { Origin: 'https://unlisted.example.test' }
+  });
+  assert.equal(blockedOriginResponse.status, 403);
+  console.log('PASS: CORS allows the configured origin and rejects unlisted origins.');
+
+  const invalidLoginResponse = await fetch(`${baseUrl}/api/v1/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({})
+  });
+  assert.equal(invalidLoginResponse.status, 400);
+  assert.equal((await invalidLoginResponse.json()).message, 'Request validation failed.');
+  console.log('PASS: Malformed authentication input is rejected before controller work.');
+
+  const protectedResponse = await fetch(`${baseUrl}/api/v1/interviews/stats`);
+  assert.equal(protectedResponse.status, 401);
+  console.log('PASS: Existing protected API routes remain mounted and require authentication.');
+
+  const missingResponse = await fetch(`${baseUrl}/not-a-route`);
+  assert.equal(missingResponse.status, 404);
+  const missingBody = await missingResponse.json();
+  assert.equal(missingBody.success, false);
+  assert.equal(typeof missingBody.message, 'string');
+  assert.equal('stack' in missingBody, false);
+  console.log('PASS: Unknown routes remain 404 and production responses omit stack traces.');
+} finally {
+  await new Promise(resolve => server.close(resolve));
+}
