@@ -1,27 +1,23 @@
 import mongoose from 'mongoose';
+import logger from '../utils/logger.js';
 
 /**
  * Connect to MongoDB database via Mongoose
  */
 export const connectDB = async () => {
-  try {
-    const conn = await mongoose.connect(process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/ai_interviewer', {
-      serverSelectionTimeoutMS: 5000,
-    });
+  const conn = await mongoose.connect(process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/ai_interviewer', {
+    serverSelectionTimeoutMS: 5000,
+  });
 
-    console.log(`[MongoDB] Database Connected: ${conn.connection.host}/${conn.connection.name}`);
-  } catch (error) {
-    console.error('[MongoDB Error] Connection failure.');
-    throw error;
-  }
+  logger.info('mongodb_connected', { database: conn.connection.name });
 };
 
 mongoose.connection.on('disconnected', () => {
-  console.warn('[MongoDB Warning] Mongoose connection lost.');
+  logger.warn('mongodb_disconnected');
 });
 
 mongoose.connection.on('error', (err) => {
-  console.error('[MongoDB Error] Mongoose runtime error.', {
+  logger.error('mongodb_runtime_error', {
     name: err.name,
     code: err.code
   });

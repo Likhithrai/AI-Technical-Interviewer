@@ -15,8 +15,6 @@ process.on('uncaughtException', (err) => {
 });
 
 const PORT = process.env.PORT || 5000;
-const geminiKey = process.env.GEMINI_API_KEY || '';
-logger.info('[Gemini startup check] configured: %s, keyLength: %d', Boolean(geminiKey), geminiKey.length);
 
 const startServer = async () => {
   if (process.env.NODE_ENV === 'production') {
@@ -53,8 +51,7 @@ const startServer = async () => {
 
   await connectDB();
   return app.listen(PORT, () => {
-    logger.info(`Server running in ${process.env.NODE_ENV || 'development'} mode on port ${PORT}`);
-    logger.info(`Health check endpoint: http://localhost:${PORT}/api/v1/health`);
+    logger.info('server_started', { mode: process.env.NODE_ENV || 'development', port: PORT });
   });
 };
 

@@ -16,6 +16,13 @@ server/.env
 .env.*
 !.env.example
 !server/.env.example
+uploads/
+tmp/
+temp/
+server/uploads/
+server/tmp/
+server/temp/
+ai_interviewer_audio/
 
 # Editor directories and files
 .vscode/*

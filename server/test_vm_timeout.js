@@ -27,6 +27,16 @@ async function runTests() {
     throw new Error(`Main event loop was not responsive during timeout (${eventLoopTicks} ticks).`);
   }
   console.log(`PASS: Worker terminated the infinite loop; main event loop remained responsive (${eventLoopTicks} ticks).`);
+
+  const memoryLimit = await runInWorker(
+    'const allocations = []; while (true) allocations.push(new Array(100000).fill(Math.random()));',
+    '',
+    10_000
+  );
+  if (memoryLimit.status !== 'error' || memoryLimit.output.length > 1000) {
+    throw new Error('Worker did not terminate memory-heavy execution cleanly.');
+  }
+  console.log('PASS: Worker terminated memory-heavy execution within its resource limits.');
 }
 
 runTests().catch(error => {

@@ -20,6 +20,19 @@ try {
   assert.equal(rootResponse.headers.get('x-content-type-options'), 'nosniff');
   console.log('PASS: GET / returns the healthy API status JSON with HTTP 200.');
 
+  const processHealthResponse = await fetch(`${baseUrl}/health`);
+  assert.equal(processHealthResponse.status, 200);
+  const processHealth = await processHealthResponse.json();
+  assert.equal(processHealth.data.status, 'UP');
+  assert.equal('environment' in processHealth.data, false);
+  assert.equal('database' in processHealth.data, false);
+  console.log('PASS: GET /health reports process liveness without environment or database details.');
+
+  const readinessResponse = await fetch(`${baseUrl}/ready`);
+  assert.equal(readinessResponse.status, 503);
+  assert.equal((await readinessResponse.json()).data.status, 'NOT_READY');
+  console.log('PASS: GET /ready reports database readiness without exposing connection details.');
+
   const healthResponse = await fetch(`${baseUrl}/api/v1/health`);
   assert.equal(healthResponse.status, 200);
   assert.equal((await healthResponse.json()).success, true);

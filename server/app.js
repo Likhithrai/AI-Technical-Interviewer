@@ -1,7 +1,6 @@
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
-import morgan from 'morgan';
 import compression from 'compression';
 import cookieParser from 'cookie-parser';
 
@@ -10,11 +9,14 @@ import globalRateLimiter from './middleware/rateLimiter.js';
 import errorHandler from './middleware/errorHandler.js';
 import ApiError from './utils/ApiError.js';
 import { validateRequest } from './middleware/validateRequest.js';
+import { requestLogger } from './middleware/requestLogger.js';
+import { getHealthStatus, getReadinessStatus } from './controllers/healthController.js';
 
 const app = express();
 
 // Security Middleware
 app.use(helmet());
+app.use(requestLogger);
 
 // CORS Configuration
 const configuredOrigins = (process.env.CORS_ORIGINS || '')
@@ -37,11 +39,6 @@ app.use(cors({
   credentials: true
 }));
 
-// Request Logging
-if (process.env.NODE_ENV !== 'test') {
-  app.use(morgan(process.env.NODE_ENV === 'development' ? 'dev' : 'combined'));
-}
-
 // Body Parsing & Utilities
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true, limit: '1mb' }));
@@ -54,6 +51,9 @@ app.use('/api', globalRateLimiter);
 // API Version 1 Routes
 app.use('/api/v1', v1Routes);
 
+app.get('/health', validateRequest(), getHealthStatus);
+app.get('/ready', validateRequest(), getReadinessStatus);
+
 // Root API status
 app.get('/', validateRequest(), (_req, res) => {
   res.status(200).json({
@@ -65,7 +65,7 @@ app.get('/', validateRequest(), (_req, res) => {
 
 // 404 Route Not Found Handler
 app.use((req, res, next) => {
-  next(new ApiError(404, `Cannot ${req.method} ${req.originalUrl} - Resource not found`));
+  next(new ApiError(404, `Cannot ${req.method} this route - Resource not found`));
 });
 
 // Centralized Error Handling Middleware

@@ -294,7 +294,7 @@ const requestGeminiEvaluation = async (apiUrl, apiKey, systemInstruction, evalua
             return {};
           }
         })();
-        logger.warn(`[AI Evaluation Service] Gemini returned HTTP ${response.status}: ${rawBody || JSON.stringify(errorBody)}`);
+        logger.warn(`[AI Evaluation Service] Gemini returned HTTP ${response.status}.`);
 
         if (response.status === 429) {
           if (attempt < 3) {
@@ -320,7 +320,7 @@ const requestGeminiEvaluation = async (apiUrl, apiKey, systemInstruction, evalua
       const responseData = await response.json();
       const rawText = responseData?.candidates?.[0]?.content?.parts?.[0]?.text;
       if (typeof rawText !== 'string' || !rawText.trim()) {
-        logger.warn(`[AI Evaluation Service] Empty text in response: ${JSON.stringify(responseData?.candidates?.[0]?.content)}`);
+        logger.warn('[AI Evaluation Service] Gemini returned no text candidate.');
         if (attempt === 0) {
           await sleep(250);
           continue;
@@ -332,7 +332,7 @@ const requestGeminiEvaluation = async (apiUrl, apiKey, systemInstruction, evalua
       try {
         parsed = parseGeminiResponse(rawText);
       } catch (error) {
-        logger.warn(`[AI Evaluation Service] Invalid provider response (${error.name}): ${error.message}`);
+        logger.warn(`[AI Evaluation Service] Invalid provider response (${error.name}).`);
         if (attempt === 0) {
           await sleep(250);
           continue;
