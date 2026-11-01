@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      mongodb:
+        image: mongo:8
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand({ ping: 1 }).ok'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_MONGO_URI: mongodb://127.0.0.1:27017/ai_interviewer_ci
+      ACCESS_TOKEN_SECRET: ci-only-access-secret-never-used-outside-tests
+      REFRESH_TOKEN_SECRET: ci-only-refresh-secret-never-used-outside-tests
+      NODE_ENV: test
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            server/package-lock.json
+
+      - name: Install client dependencies
+        run: npm ci
+
+      - name: Install server dependencies
+        run: npm --prefix server ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build client
+        run: npm run build
+
+      - name: Test server
+        run: npm run test:server
+
+      - name: Test client
+        run: npm run test:client
+
+      - name: Audit client production dependencies
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Audit server production dependencies
+        run: npm --prefix server audit --omit=dev --audit-level=high
