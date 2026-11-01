@@ -91,7 +91,7 @@ async function runTests() {
   if (repRes1.nextCalledWith?.statusCode === 400) {
     console.log('>>> TEST 1 PASSED: Downloading report before completion is safely prevented.');
   } else {
-    console.error('>>> TEST 1 FAILED:', repRes1);
+    console.error('>>> TEST 1 FAILED.');
     process.exit(1);
   }
 
@@ -190,7 +190,7 @@ async function runTests() {
   if (allSucceeded && allScoresMatch && scores[0] === 85 && evaluationRequests === 1) {
     console.log('>>> TEST 2 PASSED: Two controller instances shared one evaluation; the overall score correctly averages the per-question scores.');
   } else {
-    console.error('>>> TEST 2 FAILED: Scores did not match or request failed:', results);
+    console.error('>>> TEST 2 FAILED: Scores did not match or request failed.');
     process.exit(1);
   }
   const completionPayload = results[0].responseData.data;
@@ -218,7 +218,7 @@ async function runTests() {
   if (seqRes.statusCode === 200 && seqRes.responseData?.data?.totalScore === initialScore) {
     console.log('>>> TEST 3 PASSED: Repeated completion call returned exact same cached score (Idempotent).');
   } else {
-    console.error('>>> TEST 3 FAILED:', seqRes);
+    console.error('>>> TEST 3 FAILED.');
     process.exit(1);
   }
 

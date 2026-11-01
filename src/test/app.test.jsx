@@ -1,8 +1,7 @@
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '@testing-library/jest-dom/vitest';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from '../context/AuthContext';
 import { InterviewProvider } from '../context/InterviewContext';
@@ -59,11 +58,14 @@ describe('client interview flows', () => {
     });
     vi.stubGlobal('fetch', fetchMock);
 
-    const visitor = userEvent.setup();
     renderApp('/login');
-    await visitor.type(screen.getByRole('textbox', { name: /email address/i }), user.email);
-    await visitor.type(screen.getByPlaceholderText('••••••••'), 'correct horse battery staple');
-    await visitor.click(screen.getByRole('button', { name: 'Sign In' }));
+    fireEvent.change(screen.getByRole('textbox', { name: /email address/i }), {
+      target: { value: user.email }
+    });
+    fireEvent.change(screen.getByPlaceholderText('••••••••'), {
+      target: { value: 'correct horse battery staple' }
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Sign In' }));
 
     expect(await screen.findByText('Signed in dashboard')).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalled();
@@ -100,11 +102,12 @@ describe('client interview flows', () => {
     });
     vi.stubGlobal('fetch', fetchMock);
 
-    const visitor = userEvent.setup();
     renderApp('/interview');
     const answerInput = await screen.findByPlaceholderText(/Type your answer here/);
-    await visitor.type(answerInput, 'I would clarify requirements, then compare trade-offs.');
-    await visitor.click(screen.getByRole('button', { name: 'Finish Interview' }));
+    fireEvent.change(answerInput, {
+      target: { value: 'I would clarify requirements, then compare trade-offs.' }
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Finish Interview' }));
 
     expect(await screen.findByText('Interview result route')).toBeInTheDocument();
     await waitFor(() => {
@@ -165,9 +168,8 @@ describe('client interview flows', () => {
     });
     vi.stubGlobal('fetch', fetchMock);
 
-    const visitor = userEvent.setup();
     renderApp('/dashboard', { showDashboard: true, showResult: true });
-    await visitor.click(await screen.findByRole('button', { name: /View Results/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /View Results/ }));
 
     expect(await screen.findByText('Clear reasoning with a strong discussion of trade-offs.')).toBeInTheDocument();
     expect(screen.getByText('Candidate: Taylor Candidate')).toBeInTheDocument();
