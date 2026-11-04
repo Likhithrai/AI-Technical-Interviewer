@@ -3,8 +3,14 @@ import { parseFile } from 'music-metadata';
 import logger from '../utils/logger.js';
 import ApiError from '../utils/ApiError.js';
 import { MAX_AUDIO_DURATION_SECONDS } from '../config/constants.js';
+import { isE2eTestMode } from '../config/e2eTestMode.js';
 
 export const transcribeAudio = async (filePath, mimeType = 'audio/webm') => {
+  if (isE2eTestMode()) {
+    await safeDeleteFile(filePath);
+    return { transcript: 'E2E test transcription.', success: true };
+  }
+
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) {
     await safeDeleteFile(filePath);

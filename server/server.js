@@ -3,9 +3,11 @@ import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
 import connectDB from './config/db.js';
 import logger from './utils/logger.js';
+import { isE2eTestMode } from './config/e2eTestMode.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.resolve(__dirname, '.env') });
+isE2eTestMode();
 const { default: app } = await import('./app.js');
 
 // Handle Uncaught Exceptions

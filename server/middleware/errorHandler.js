@@ -32,7 +32,12 @@ export const errorHandler = (err, req, res, _next) => {
     ...(error.errors?.length > 0 && { errors: error.errors })
   };
 
-  logger.error('http_error', { method: req.method, statusCode: error.statusCode });
+  logger.error('http_error', {
+    method: req.method,
+    statusCode: error.statusCode,
+    errorType: err?.type,
+    errorName: err?.name
+  });
 
   res.status(error.statusCode).json(response);
 };

@@ -23,6 +23,8 @@ server/uploads/
 server/tmp/
 server/temp/
 ai_interviewer_audio/
+playwright-report/
+test-results/
 
 # Editor directories and files
 .vscode/*

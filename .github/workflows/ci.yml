@@ -56,6 +56,12 @@ jobs:
       - name: Test client
         run: npm run test:client
 
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Test end-to-end flow
+        run: npm run test:e2e
+
       - name: Audit client production dependencies
         run: npm audit --omit=dev --audit-level=high
 

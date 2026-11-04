@@ -1,6 +1,7 @@
 ﻿import { z } from 'zod';
 import ApiError from '../utils/ApiError.js';
 import logger from '../utils/logger.js';
+import { isE2eTestMode } from '../config/e2eTestMode.js';
 
 const RUBRICS = {
   coding: [
@@ -271,6 +272,26 @@ const getGeminiErrorMessage = (status, body) => {
 };
 
 const requestGeminiEvaluation = async (apiUrl, apiKey, systemInstruction, evaluationInput) => {
+  if (isE2eTestMode()) {
+    return {
+      evaluations: evaluationInput.map(question => ({
+        questionId: question.questionId,
+        criterionScores: Object.fromEntries(question.rubric.map(criterion => [criterion.id, 80])),
+        criterionFeedback: Object.fromEntries(question.rubric.map(criterion => [
+          criterion.id,
+          'End-to-end test provider mock.'
+        ])),
+        correctConcepts: ['Test evaluation completed.'],
+        missingConcepts: [],
+        technicalErrors: [],
+        explanation: 'End-to-end test provider mock.',
+        suggestedReferenceAnswer: 'End-to-end test fixture.',
+        improvementSuggestions: ['Review the evaluated concepts.']
+      })),
+      generalFeedback: 'E2E test evaluation completed.'
+    };
+  }
+
   const payload = createGeminiPayload(systemInstruction, evaluationInput);
 
   for (let attempt = 0; attempt <= 3; attempt += 1) {

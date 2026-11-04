@@ -133,6 +133,14 @@ Remove-Item Env:RUN_LIVE_GEMINI
 
 This consumes Gemini quota and may incur provider charges. The test does not print the API key or candidate answer.
 
+Playwright end-to-end testing uses the local MongoDB service and launches isolated API/client ports. It runs with `NODE_ENV=test`, a dedicated database ending in `_e2e` or `_test`, ephemeral JWT secrets, and server-side Gemini/Whisper mocks guarded by `E2E_TEST_MODE=1`; the server refuses that mode outside tests and in production. Install the browser once with `npx playwright install chromium`, then run:
+
+```powershell
+npm run test:e2e
+```
+
+CI provisions MongoDB and installs Chromium before running this flow. E2E evaluation output comes from a test-only provider fixture and is not evidence of live score quality.
+
 `server/test_data/semantic_evaluation_benchmark.json` contains 24 provisional responses across coding, database concepts, and SQL, with score ranges and rationales. The expected ranges are **not human-reviewed**. The mocked regression verifies that benchmark answers reach the provider request and that rubric/scoring/error handling works; all mocked answers receive the same score, so it does not measure semantic ranking or accuracy. A real-provider run and human review are still required.
 
 The integration scripts call a backend already listening on port 5000. Start that server against a separate disposable test database, with real provider keys unset unless testing the external integration intentionally; then run:
