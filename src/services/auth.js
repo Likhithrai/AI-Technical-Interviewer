@@ -8,6 +8,9 @@ export const login = async (email, password) => {
   });
 
   if (!response.ok) {
+    if (response.status === 429) {
+      throw new Error('Too many login attempts. Please wait 15 minutes and try again.');
+    }
     throw new Error(await readApiError(response, 'Login failed.'));
   }
 
