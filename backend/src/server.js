@@ -105,7 +105,7 @@ app.use(errorHandler);
 /**
  * Start Express server
  */
-const server = app.listen(env.PORT, env.HOST, () => {
+const server = app.listen(env.PORT, '0.0.0.0', () => {
   logger.info(`🚀 Server started successfully`, {
     environment: env.NODE_ENV,
     host: env.HOST,
