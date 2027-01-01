@@ -1,14 +1,25 @@
-import { asyncHandler, AppError } from '../middleware/errorHandler.js';
+
+import mongoose from 'mongoose';
+import { asyncHandler } from '../middleware/errorHandler.js';
 import { sendSuccess } from '../utils/response.js';
-import { HTTP_STATUS, MESSAGES } from '../config/constants.js';
+import { HTTP_STATUS } from '../config/constants.js';
 import logger from '../utils/logger.js';
 
 /**
  * GET /api/v1/health
- * Health check endpoint - Returns server status
+ * Health check endpoint - Returns server and database status
  */
 export const healthCheck = asyncHandler(async (req, res, _next) => {
   logger.info('Health check request received');
+
+  const dbState = mongoose.connection.readyState;
+
+  const databaseStatus = {
+    0: 'disconnected',
+    1: 'connected',
+    2: 'connecting',
+    3: 'disconnecting',
+  };
 
   const healthStatus = {
     status: 'healthy',
@@ -23,8 +34,11 @@ export const healthCheck = asyncHandler(async (req, res, _next) => {
         unit: 'MB',
       },
       database: {
-        status: 'disconnected',
-        message: 'Database integration pending (Module 2)',
+        status: databaseStatus[dbState] || 'unknown',
+        message:
+          dbState === 1
+            ? 'MongoDB connected successfully'
+            : 'MongoDB is not connected',
       },
     },
   };

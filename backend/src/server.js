@@ -1,5 +1,6 @@
 import express from 'express';
 import { env, validateEnv } from './config/env.js';
+import connectDB from './config/database.js';
 import logger from './utils/logger.js';
 import apiV1Routes from './routes/v1/index.js';
 import {
@@ -105,15 +106,33 @@ app.use(errorHandler);
 /**
  * Start Express server
  */
-const server = app.listen(env.PORT, '0.0.0.0', () => {
-  logger.info(`🚀 Server started successfully`, {
-    environment: env.NODE_ENV,
-    host: env.HOST,
-    port: env.PORT,
-    apiUrl: `http://${env.HOST}:${env.PORT}/api/${env.API_VERSION}`,
-    healthCheck: `http://${env.HOST}:${env.PORT}/health`,
-  });
-});
+
+/**
+ * Start database connection and Express server
+ */
+let server;
+
+const startServer = async () => {
+  try {
+    // Connect to MongoDB before starting the server
+    await connectDB();
+
+    server = app.listen(env.PORT, '0.0.0.0', () => {
+      logger.info('🚀 Server started successfully', {
+        environment: env.NODE_ENV,
+        host: '0.0.0.0',
+        port: env.PORT,
+        apiUrl: `http://localhost:${env.PORT}/api/${env.API_VERSION}`,
+      });
+    });
+  } catch (error) {
+    logger.error('Server startup failed', error);
+    process.exit(1);
+  }
+};
+
+startServer();
+
 
 /**
  * Handle graceful shutdown
