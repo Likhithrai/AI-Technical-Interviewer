@@ -14,6 +14,10 @@ import { getHealthStatus, getReadinessStatus } from './controllers/healthControl
 
 const app = express();
 
+if (process.env.NODE_ENV === 'production') {
+  app.set('trust proxy', 1);
+}
+
 // Security Middleware
 app.use(helmet());
 app.use(requestLogger);

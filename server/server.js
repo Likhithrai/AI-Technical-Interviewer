@@ -52,8 +52,8 @@ const startServer = async () => {
   }
 
   await connectDB();
-  return app.listen(PORT, () => {
-    logger.info('server_started', { mode: process.env.NODE_ENV || 'development', port: PORT });
+  return app.listen(PORT, '0.0.0.0', () => {
+    logger.info('server_started', { mode: process.env.NODE_ENV || 'development', host: '0.0.0.0', port: PORT });
   });
 };
 
